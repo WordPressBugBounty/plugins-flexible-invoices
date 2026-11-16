@@ -3,7 +3,7 @@
  * Plugin Name: Flexible Invoices for WooCommerce and WordPress
  * Plugin URI: https://wordpress.org/plugins/flexible-invoices/
  * Description: Flexible Invoices for WooCommerce and WordPress made simple. Available <a href="https://www.flexibleinvoices.com/sk/flexible-invoices-plugin-desc" target="_blank">PRO extension</a> with automations and different types of documents.
- * Version: 7.1.2
+ * Version: 7.1.3
  * Author: WP Desk
  * Author URI: https://www.flexibleinvoices.com/sk/flexible-invoices-author
  * Text Domain: flexible-invoices
@@ -38,7 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 
 /* THESE TWO VARIABLES CAN BE CHANGED AUTOMATICALLY */
-$plugin_version = '7.1.2';
+$plugin_version           = '7.1.3';
 $plugin_release_timestamp = '2023-11-27 10:37';
 
 $plugin_name        = 'Flexible Invoices for WooCommerce and WordPress';
@@ -46,7 +46,7 @@ $plugin_class_name  = '\WPDesk\FlexibleInvoices\PluginFactory';
 $plugin_text_domain = 'flexible-invoices';
 $product_id         = 'Flexible Invoices for WooCommerce and WordPress';
 $plugin_file        = __FILE__;
-$plugin_dir         = dirname( __FILE__ );
+$plugin_dir         = __DIR__;
 
 $requirements = [
 	'php'     => '7.3',
@@ -54,9 +54,9 @@ $requirements = [
 	'modules' => [
 		[
 			'name'      => 'zip',
-			'nice_name' => 'Zip'
-		]
-	]
+			'nice_name' => 'Zip',
+		],
+	],
 ];
 
 require __DIR__ . '/vendor_prefixed/wpdesk/wp-plugin-flow-common/src/plugin-init-php52-free.php';
@@ -71,14 +71,19 @@ if ( ! function_exists( 'flexible_invoices_deactivation_translate' ) ) {
 /**
  * Add option flag to ensure rewrite rules flush
  */
-register_activation_hook( __FILE__, function (){
-	update_option( \WPDeskFIVendor\WPDesk\Library\FlexibleInvoicesCore\BlockEditor\PostType\TemplatesPostType::FLUSH_REWRITE_RULES_OPTION, true );
-} );
+register_activation_hook(
+	__FILE__,
+	function () {
+		update_option( \WPDeskFIVendor\WPDesk\Library\FlexibleInvoicesCore\BlockEditor\PostType\TemplatesPostType::FLUSH_REWRITE_RULES_OPTION, true );
+	}
+);
 
 /**
  * Flush rewrite rules after deactivating Flexible Invoices
  */
-register_deactivation_hook( __FILE__, function (){
-	flush_rewrite_rules();
-} );
-
+register_deactivation_hook(
+	__FILE__,
+	function () {
+		flush_rewrite_rules();
+	}
+);

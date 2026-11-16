@@ -78,7 +78,8 @@ jQuery.noConflict();
 				if ( jQuery( this ).is( 'select' ) ) {
 					value = jQuery( this ).find( 'option:selected' ).text();
 				}
-				jQuery( '.' + id + ' span', display_handler ).html( value );
+				// Text, not HTML: these values come from the order and must not run as markup.
+				jQuery( '.' + id + ' span', display_handler ).text( value );
 			} )
 		},
 
