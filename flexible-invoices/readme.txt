@@ -3,9 +3,9 @@ Contributors: wpdesk,piotrpo,marcinkolanko
 Donate link: https://flexibleinvoices.com/sk/flexible-invoices-donate/
 Tags: ksef, e faktura, faktura ksef, faktura online, faktury
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 7.1.3
+Stable tag: 7.1.5
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -313,6 +313,14 @@ There is still a lot of work ahead :) The Flexible PDF Invoices for WooCommerce 
 67. Invoice number formatting inside the visual editor for the invoice template.
 
 == Changelog ==
+
+= 7.1.5 - 2026-12-08 =
+* Intra-EU VAT exemption uses the buyer's VAT number. When tax is based on the shipping address and the customer ships to a different address, the delivery country still chooses the exemption and the buyer number is checked in the buyer's country. An empty recipient number no longer blocks the exemption. A non-EU billing country does not turn an EU delivery into an export. A filled recipient number is still validated and remains the number stored for the invoice. Delivery in the shop country keeps that country's VAT.
+* The "I want an invoice" checkbox on the WordPress user profile no longer logs a PHP warning. WooCommerce reads `class` for a checkbox and does not check that the key exists.
+* Moved loading heavy properties from every page load to cart-specific callbacks.
+
+= 7.1.4 - 2026-11-21 =
+* Added support for WordPress 7.2
 
 = 7.1.3 - 2026-11-16 =
 - Security fixes

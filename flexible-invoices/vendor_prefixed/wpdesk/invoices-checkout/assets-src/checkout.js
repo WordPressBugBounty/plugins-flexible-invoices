@@ -65,6 +65,41 @@ jQuery( function( $ ) {
 	$( document ).on( 'change', '#' + wantInvoiceKey + ', input[name="' + wantInvoiceKey + '"], #ship-to-different-address-checkbox', toggleFields );
 	$( document.body ).on( 'updated_checkout', toggleFields );
 
+	const vatFieldSelector = '#' + billingTaxIdKey + ', #' + shippingTaxIdKey + ', input[name="' + billingTaxIdKey + '"], input[name="' + shippingTaxIdKey + '"]';
+	let vatUpdateTimer     = null;
+
+	function fieldValue( key ) {
+		return String( $( '#' + key + ', input[name="' + key + '"]' ).first().val() || '' );
+	}
+
+	function readVatSnapshot() {
+		return fieldValue( billingTaxIdKey ) + '\n' + fieldValue( shippingTaxIdKey );
+	}
+
+	let lastVatSnapshot = readVatSnapshot();
+
+	function triggerVatCheckoutUpdate() {
+		window.clearTimeout( vatUpdateTimer );
+		vatUpdateTimer = null;
+
+		const snapshot = readVatSnapshot();
+		if ( snapshot === lastVatSnapshot ) {
+			return;
+		}
+
+		lastVatSnapshot = snapshot;
+		$( document.body ).trigger( 'update_checkout' );
+	}
+
+	function scheduleVatCheckoutUpdate() {
+		window.clearTimeout( vatUpdateTimer );
+		vatUpdateTimer = window.setTimeout( triggerVatCheckoutUpdate, 400 );
+	}
+
+	// WooCommerce refreshes totals for text fields on keydown only. Paste and password managers fire input and change.
+	$( document ).on( 'input', vatFieldSelector, scheduleVatCheckoutUpdate );
+	$( document ).on( 'change', vatFieldSelector, triggerVatCheckoutUpdate );
+
 	// Initial toggle on page load
 	toggleFields();
 } );

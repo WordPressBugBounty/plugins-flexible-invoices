@@ -7,6 +7,7 @@ use WP_User;
 use WP_Error;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\ConfigInterface;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\Service\VatNumberValidator;
+use WPDeskFIVendor\WPDesk\InvoicesCheckout\Validation\ViesApiFailurePolicy;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\ValueObject\Country;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\ValueObject\VatNumber;
 /**
@@ -16,10 +17,12 @@ class UserProfile
 {
     private ConfigInterface $config;
     private VatNumberValidator $validator;
-    public function __construct(ConfigInterface $config, VatNumberValidator $validator)
+    private ViesApiFailurePolicy $vies_failure_policy;
+    public function __construct(ConfigInterface $config, VatNumberValidator $validator, ViesApiFailurePolicy $vies_failure_policy)
     {
         $this->config = $config;
         $this->validator = $validator;
+        $this->vies_failure_policy = $vies_failure_policy;
     }
     public function hooks(): void
     {
@@ -122,7 +125,7 @@ class UserProfile
                 }
                 $vat_number = new VatNumber($billing_vat);
                 $result = $this->validator->validate($vat_number, $country);
-                if (!$result->is_valid()) {
+                if ($this->vies_failure_policy->should_block_checkout($result, \false)) {
                     $errors->add($result->get_error_code(), $result->get_error_message());
                 }
             }
@@ -140,7 +143,7 @@ class UserProfile
                 }
                 $vat_number = new VatNumber($shipping_vat);
                 $result = $this->validator->validate($vat_number, $country);
-                if (!$result->is_valid()) {
+                if ($this->vies_failure_policy->should_block_checkout($result, \false)) {
                     $errors->add($result->get_error_code(), $result->get_error_message());
                 }
             }

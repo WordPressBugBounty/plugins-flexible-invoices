@@ -60,9 +60,9 @@ class InvoicesCheckout
         $script_translations->hooks();
         $assets_handler = new AssetsHandler($this->config, $this->library_info, $script_translations);
         $assets_handler->hooks();
-        $user_profile = new UserProfile($this->config, $validator_service);
+        $user_profile = new UserProfile($this->config, $validator_service, $vies_api_failure_policy);
         $user_profile->hooks();
-        $my_account_address = new User\MyAccountAddress($this->config, $validator_service);
+        $my_account_address = new User\MyAccountAddress($this->config, $validator_service, $vies_api_failure_policy);
         $my_account_address->hooks();
         $user_meta_sync = new User\UserMetaSync($this->config, $user_saver);
         $user_meta_sync->hooks();

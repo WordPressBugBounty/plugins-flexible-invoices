@@ -6,8 +6,6 @@ use Automattic\WooCommerce\Blocks\Integrations\IntegrationInterface;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\ConfigInterface;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\I18n\ScriptTranslations;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\LibraryInfo;
-use WPDeskFIVendor\WPDesk\InvoicesCheckout\Service\WooCommerceHelper;
-use WC_Geolocation;
 /**
  * WooCommerce Blocks Integration Adapter.
  */
@@ -15,13 +13,11 @@ class BlockIntegrationAdapter implements IntegrationInterface
 {
     private ConfigInterface $config;
     private LibraryInfo $library_info;
-    private WooCommerceHelper $woocommerce_helper;
     private ScriptTranslations $script_translations;
-    public function __construct(ConfigInterface $config, LibraryInfo $library_info, WooCommerceHelper $woocommerce_helper, ScriptTranslations $script_translations)
+    public function __construct(ConfigInterface $config, LibraryInfo $library_info, ScriptTranslations $script_translations)
     {
         $this->config = $config;
         $this->library_info = $library_info;
-        $this->woocommerce_helper = $woocommerce_helper;
         $this->script_translations = $script_translations;
     }
     /**
@@ -116,20 +112,8 @@ class BlockIntegrationAdapter implements IntegrationInterface
         $this->script_translations->set_for_handle($handle_prefix . '-frontend', 'assets/js/frontend.js');
         $this->script_translations->set_for_handle($handle_prefix . '-editor', 'assets/js/editor.js');
         wp_localize_script($handle_prefix . '-editor', 'wpdInvoicesCheckoutBlockConfig', $this->get_common_script_data());
-        $frontend_data = array_merge($this->get_common_script_data(), ['wc_company_field' => get_option('woocommerce_checkout_company_field', 'optional'), 'initData' => $this->get_script_data(), 'ip_country' => $this->config->should_validate_customer_ip() ? $this->get_ip_country() : '', 'has_oss_products' => $this->woocommerce_helper->cart_has_oss_products(), 'validate_customer_ip' => $this->config->should_validate_customer_ip() ? 'yes' : 'no', 'eu_countries' => $this->get_eu_countries(), 'field_behavior' => $this->config->get_field_behavior(), 'needs_shipping' => WC()->cart && WC()->cart->needs_shipping() ? 'yes' : 'no', 'keys' => ['want_invoice' => $this->config->get_want_invoice_key(), 'billing_tax_id' => $this->config->get_billing_tax_id_key(), 'shipping_tax_id' => $this->config->get_shipping_tax_id_key(), 'billing_company' => $this->config->get_billing_company_key(), 'shipping_company' => $this->config->get_shipping_company_key(), 'vat_confirmation' => $this->config->get_vat_confirmation_key(), 'location_confirmation' => $this->config->get_location_confirmation_key()]]);
+        $frontend_data = array_merge($this->get_common_script_data(), ['wc_company_field' => get_option('woocommerce_checkout_company_field', 'optional'), 'initData' => $this->get_script_data(), 'validate_customer_ip' => $this->config->should_validate_customer_ip() ? 'yes' : 'no', 'eu_countries' => $this->get_eu_countries(), 'field_behavior' => $this->config->get_field_behavior(), 'keys' => ['want_invoice' => $this->config->get_want_invoice_key(), 'billing_tax_id' => $this->config->get_billing_tax_id_key(), 'shipping_tax_id' => $this->config->get_shipping_tax_id_key(), 'billing_company' => $this->config->get_billing_company_key(), 'shipping_company' => $this->config->get_shipping_company_key(), 'vat_confirmation' => $this->config->get_vat_confirmation_key(), 'location_confirmation' => $this->config->get_location_confirmation_key()]]);
         wp_localize_script($handle_prefix . '-frontend', 'wpdInvoicesCheckoutBlockConfig', $frontend_data);
-    }
-    /**
-     * Gets the IP-based country code for the current visitor.
-     */
-    private function get_ip_country(): string
-    {
-        if (!class_exists('WC_Geolocation')) {
-            return '';
-        }
-        $ip_address = WC_Geolocation::get_ip_address();
-        $geo = WC_Geolocation::geolocate_ip($ip_address);
-        return $geo['country'] ?? '';
     }
     /**
      * Gets the list of EU member states country codes.

@@ -64,10 +64,7 @@ class BlocksIntegration
      */
     public function register_store_api_update_callbacks(): void
     {
-        woocommerce_store_api_register_update_callback(
-            // @phpstan-ignore function.notFound
-            ['namespace' => $this->config->get_normalized_block_name(), 'callback' => [$this, 'validate_store_api_update']]
-        );
+        woocommerce_store_api_register_update_callback(['namespace' => $this->config->get_normalized_block_name(), 'callback' => [$this, 'validate_store_api_update']]);
     }
     /**
      * Registers the block type on the server to make it available in Gutenberg.
@@ -107,7 +104,21 @@ class BlocksIntegration
         $data_callback = function () {
             return [];
         };
-        woocommerce_store_api_register_endpoint_data(['endpoint' => 'checkout', 'namespace' => $namespace, 'schema_callback' => $schema_callback, 'data_callback' => $data_callback, 'schema_type' => \ARRAY_A]);
+        $cart_endpoint_data = ['endpoint' => 'cart', 'namespace' => $namespace, 'data_callback' => function () {
+            $has_oss_products = $this->woocommerce_helper->cart_has_oss_products();
+            $ip_country = '';
+            if ($has_oss_products && $this->config->should_validate_customer_ip()) {
+                $geo = \WC_Geolocation::geolocate_ip(\WC_Geolocation::get_ip_address());
+                $ip_country = $geo['country'] ?? '';
+            }
+            return ['has_oss_products' => $has_oss_products, 'ip_country' => $ip_country];
+        }, 'schema_callback' => function () {
+            return ['has_oss_products' => ['type' => 'boolean', 'readonly' => \true], 'ip_country' => ['type' => 'string', 'readonly' => \true]];
+        }, 'schema_type' => \ARRAY_A];
+        $checkout_endpoint_data = ['endpoint' => 'checkout', 'namespace' => $namespace, 'schema_callback' => $schema_callback, 'data_callback' => $data_callback, 'schema_type' => \ARRAY_A];
+        foreach ([$cart_endpoint_data, $checkout_endpoint_data] as $endpoint_data) {
+            woocommerce_store_api_register_endpoint_data($endpoint_data);
+        }
     }
     /**
      * Callback triggered when Store API updates extension data.
@@ -172,7 +183,7 @@ class BlocksIntegration
      */
     public function register_block_integration($integration_registry): void
     {
-        $integration_registry->register(new BlockIntegrationAdapter($this->config, $this->library_info, $this->woocommerce_helper, $this->script_translations));
+        $integration_registry->register(new BlockIntegrationAdapter($this->config, $this->library_info, $this->script_translations));
     }
     /**
      * Saves data submitted via the Store API checkout to order meta and user meta.

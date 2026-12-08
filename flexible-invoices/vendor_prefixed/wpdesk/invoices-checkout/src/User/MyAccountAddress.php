@@ -5,6 +5,7 @@ namespace WPDeskFIVendor\WPDesk\InvoicesCheckout\User;
 use InvalidArgumentException;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\ConfigInterface;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\Service\VatNumberValidator;
+use WPDeskFIVendor\WPDesk\InvoicesCheckout\Validation\ViesApiFailurePolicy;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\ValueObject\Country;
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\ValueObject\VatNumber;
 /**
@@ -14,10 +15,12 @@ class MyAccountAddress
 {
     private ConfigInterface $config;
     private VatNumberValidator $validator;
-    public function __construct(ConfigInterface $config, VatNumberValidator $validator)
+    private ViesApiFailurePolicy $vies_failure_policy;
+    public function __construct(ConfigInterface $config, VatNumberValidator $validator, ViesApiFailurePolicy $vies_failure_policy)
     {
         $this->config = $config;
         $this->validator = $validator;
+        $this->vies_failure_policy = $vies_failure_policy;
     }
     public function hooks(): void
     {
@@ -95,7 +98,7 @@ class MyAccountAddress
         }
         $vat_number = new VatNumber($vat_value);
         $result = $this->validator->validate($vat_number, $country);
-        if (!$result->is_valid()) {
+        if ($this->vies_failure_policy->should_block_checkout($result, \false)) {
             wc_add_notice($result->get_error_message(), 'error');
         }
     }

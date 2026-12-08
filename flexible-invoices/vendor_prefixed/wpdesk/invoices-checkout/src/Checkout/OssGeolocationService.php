@@ -75,7 +75,6 @@ class OssGeolocationService
         $billing_country = (string) $order->get_billing_country();
         if (!$this->validate_checkout_oss_location($checkout_data, $billing_country)) {
             throw new RouteException('oss_location_mismatch', __('Your IP Address does not match your billing country. Please check the location confirmation box to proceed.', 'flexible-invoices'), 400);
-            // @phpstan-ignore class.notFound
         }
     }
     /**

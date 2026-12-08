@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'wpdesk/flexible-invoices',
-        'pretty_version' => '7.1.3',
-        'version' => '7.1.3.0',
-        'reference' => 'ee76b061bd5cc21f7a587f40d05a5593f603bec5',
+        'pretty_version' => '7.1.5',
+        'version' => '7.1.5.0',
+        'reference' => 'dbf1b9f05bf3f06f4134198779f2ef9dd3c3a4fc',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'wpdesk/flexible-invoices' => array(
-            'pretty_version' => '7.1.3',
-            'version' => '7.1.3.0',
-            'reference' => 'ee76b061bd5cc21f7a587f40d05a5593f603bec5',
+            'pretty_version' => '7.1.5',
+            'version' => '7.1.5.0',
+            'reference' => 'dbf1b9f05bf3f06f4134198779f2ef9dd3c3a4fc',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

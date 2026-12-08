@@ -2,4 +2,4 @@
 
 namespace WPDeskFIVendor;
 
-return array('dependencies' => array(), 'version' => '6e25503be1142c07421c');
+return array('dependencies' => array(), 'version' => 'd58ae03f50e18052a843');

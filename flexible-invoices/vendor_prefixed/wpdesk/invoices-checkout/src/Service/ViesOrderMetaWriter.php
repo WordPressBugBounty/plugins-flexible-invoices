@@ -57,6 +57,12 @@ class ViesOrderMetaWriter
         if ('' === $vat || '' === $country_code) {
             return;
         }
+        if ($country_code === $this->shop_country()) {
+            // Domestic supply is not checked in VIES. A stored pass would look like a confirmed registration.
+            $order->update_meta_data($this->config->get_vat_number_is_validated_key(), 'no');
+            $order->update_meta_data($this->config->get_vat_number_is_valid_key(), 'no');
+            return;
+        }
         try {
             $result = $this->validator->validate(new VatNumber($vat), new Country($country_code));
         } catch (\InvalidArgumentException $e) {
@@ -65,6 +71,10 @@ class ViesOrderMetaWriter
         $validated = ValidationResult::ERROR_VIES_API !== $result->get_error_code();
         $order->update_meta_data($this->config->get_vat_number_is_validated_key(), $validated ? 'yes' : 'no');
         $order->update_meta_data($this->config->get_vat_number_is_valid_key(), $result->is_valid() ? 'yes' : 'no');
+    }
+    private function shop_country(): string
+    {
+        return (string) WC()->countries->get_base_country();
     }
     private function get_ip_country(): string
     {

@@ -36,6 +36,10 @@ class ViesValidation implements VatValidator
             //VIES validation should be used only on EU countries.
             return ValidationResult::success();
         }
+        if ($country_code === $this->shop_country()) {
+            // A domestic tax id is not an EU VAT registration. Skipping VIES must not count as one.
+            return ValidationResult::success();
+        }
         if (preg_match('/^[A-Z]{2}/', $normalized_vat, $matches)) {
             $vat_prefix = $matches[0];
             $vat_to_check = substr($normalized_vat, 2);
@@ -226,5 +230,9 @@ class ViesValidation implements VatValidator
     {
         $eu_countries = WC()->countries->get_european_union_countries('eu_vat');
         return in_array($country_code, $eu_countries, \true);
+    }
+    private function shop_country(): string
+    {
+        return (string) WC()->countries->get_base_country();
     }
 }

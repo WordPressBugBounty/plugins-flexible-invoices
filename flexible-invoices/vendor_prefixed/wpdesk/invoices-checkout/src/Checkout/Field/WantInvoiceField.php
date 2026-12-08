@@ -52,7 +52,7 @@ class WantInvoiceField extends AbstractCheckoutField
     }
     public function get_user_profile_args(): array
     {
-        return ['label' => $this->get_label(), 'description' => '', 'type' => 'checkbox'];
+        return ['label' => $this->get_label(), 'description' => '', 'type' => 'checkbox', 'class' => ''];
     }
     public function sanitize_for_storage($raw_value): string
     {
