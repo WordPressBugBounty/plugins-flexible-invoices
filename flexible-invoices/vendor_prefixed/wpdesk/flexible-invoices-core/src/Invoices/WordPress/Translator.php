@@ -11,7 +11,7 @@ class Translator
     const SUPPORTED_LANGS = ['nl' => 'nl_NL', 'pl' => 'pl_PL'];
     const STRINGS = ['Issue date', 'Due date', 'Payment method', 'Seller', 'Buyer', '#', 'Name', 'SKU', 'Quantity', 'Unit', 'Tax rate', 'Tax amount', 'Gross amount', 'Gross price', 'VAT Number', 'Bank', 'Account number', 'Price', 'Net price', 'Amount', 'Net amount', 'Total', 'Paid', 'Due', 'Including', 'Buyer signature', 'Seller signature', 'Notes', 'Order number', 'Related to invoice', 'Invoice issue date', 'Before correction', 'After correction', 'Bank transfer', 'Cash', 'Other'];
     const STRINGS_WOO = ['Exchange rate European Central Bank of the day: %s.', 'Correction reason: %s', 'Order number: %s', 'item', 'You have entered an invalid VAT number (%1$s) for your billing country (%2$s).', 'Your IP Address (%1$s) does not match your billing country (%2$s). European VAT laws require your IP address to match your billing country when purchasing digital goods in the EU. Please confirm you are located within your billing country using the checkbox below.', '<strong>%1$s plugin from version %2$s supports OSS.</strong> <a href="%3$s" target="_blank">Here</a> you can read how to configure it. You no longer need any other plugins for invoicing with OSS standard. Please deactivate them.', 'Tax rounding at subtotals is off. Please check "Rounding" option for invoice plugin to function properly. To find it click <a href="%s">here</a> or go to Integration tax settings.', 'I am established, have my permanent address, or usually reside within <strong>%s</strong>.', 'I am already registered in VAT EU.', 'B2B', 'Yes', 'No', 'Validation was not possible', 'Self declared', 'IP Address', 'Unknown', 'IP Country', '(self-declared)', 'Billing Country', 'Invalid country code', 'Error communicating with the VAT validation server - please try again', 'EU VAT', 'This order is out of scope for EU VAT.', 'VAT ID', 'I want an invoice'];
-    const FIELDS = ['inspire_invoices_invoice_number_prefix' => 'Invoice ', 'inspire_invoices_invoice_number_suffix' => '/{MM}/{YYYY}', 'inspire_invoices_invoice_date_of_sale_label' => 'Date of sale', 'inspire_invoices_invoice_notes' => ' ', 'inspire_invoices_correction_number_prefix' => 'Corrected invoice ', 'inspire_invoices_correction_number_suffix' => '/{MM}/{YYYY}', 'inspire_invoices_correction_notes' => 'Refund', 'inspire_invoices_proforma_number_prefix' => 'Invoice proforma ', 'inspire_invoices_proforma_number_suffix' => '/{MM}/{YYYY}', 'inspire_invoices_proforma_notes' => ' ', 'inspire_invoices_woocommerce_nip_label' => 'VAT Number', 'inspire_invoices_woocommerce_nip_placeholder' => 'Enter VAT Number', 'inspire_invoices_woocommerce_reverse_charge_description' => 'Reverse charge', 'inspire_invoices_woocommerce_vat_moss_description' => ''];
+    const FIELDS = ['inspire_invoices_invoice_number_prefix' => 'Invoice ', 'inspire_invoices_invoice_number_suffix' => '/{MM}/{YYYY}', 'inspire_invoices_invoice_date_of_sale_label' => 'Date of sale', 'inspire_invoices_invoice_notes' => ' ', 'inspire_invoices_correction_number_prefix' => 'Corrected invoice ', 'inspire_invoices_correction_number_suffix' => '/{MM}/{YYYY}', 'inspire_invoices_correction_notes' => 'Refund', 'inspire_invoices_proforma_number_prefix' => 'Invoice proforma ', 'inspire_invoices_proforma_number_suffix' => '/{MM}/{YYYY}', 'inspire_invoices_proforma_notes' => ' ', 'inspire_invoices_woocommerce_nip_label' => 'VAT Number', 'inspire_invoices_woocommerce_nip_placeholder' => 'Enter VAT Number', 'inspire_invoices_woocommerce_reverse_charge_description' => 'Reverse charge', 'inspire_invoices_woocommerce_vat_moss_description' => '', 'inspire_invoices_company_name' => '', 'inspire_invoices_company_address' => '', 'inspire_invoices_bank_name' => '', 'inspire_invoices_account_number' => ''];
     private static $plugin_info;
     public static $text_domain = 'flexible-invoices';
     private static $force_lang;
@@ -186,7 +186,7 @@ class Translator
     public static function is_wpml_active()
     {
         global $sitepress;
-        return is_a($sitepress, 'WPDeskFIVendor\SitePress');
+        return isset($sitepress) && defined('ICL_SITEPRESS_VERSION');
     }
     public static function get_active_lang()
     {
@@ -202,6 +202,28 @@ class Translator
             if (array_key_exists($lang, icl_get_languages())) {
                 self::$force_lang = $lang;
             }
+        }
+    }
+    /**
+     * Remembers the current language, then switches to the document language.
+     * An empty language leaves the current one in place.
+     * Pair with restore_remembered_language() in a finally block. Batch download
+     * renders many documents in one request, so the previous language has to come back.
+     */
+    public static function remember_current_language_and_switch_to($language): array
+    {
+        $state = ['forced_lang' => isset(self::$force_lang) && self::$force_lang !== '' ? self::$force_lang : null, 'active_lang' => apply_filters('wpml_current_language', null)];
+        if (is_string($language) && $language !== '') {
+            self::switch_lang($language);
+            self::set_translate_lang($language);
+        }
+        return $state;
+    }
+    public static function restore_remembered_language(array $state): void
+    {
+        self::$force_lang = $state['forced_lang'];
+        if (is_string($state['active_lang']) && $state['active_lang'] !== '') {
+            self::switch_lang($state['active_lang']);
         }
     }
     private static function get_translate_lang()

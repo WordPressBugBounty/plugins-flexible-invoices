@@ -218,7 +218,7 @@ abstract class AbstractDataSource implements SourceData
             $meta = get_post_meta(BlockTemplateEditor::get_active_template_id(), $this->get_document_type() . '_' . TemplatesPostType::NOTES_META, \true);
             return (string) $meta;
         }
-        return $this->settings->get($this->get_document_type() . '_notes', '');
+        return (string) Translator::translate_meta('inspire_invoices_' . $this->get_document_type() . '_notes', '');
     }
     /**
      * @return string
@@ -365,11 +365,11 @@ abstract class AbstractDataSource implements SourceData
      */
     public function get_seller(): Seller
     {
-        $name = $this->settings->has('company_name') ? $this->settings->get('company_name') : '';
-        $address = $this->settings->has('company_address') ? $this->settings->get('company_address') : '';
+        $name = $this->settings->has('company_name') ? Translator::translate_meta('inspire_invoices_company_name', '') : '';
+        $address = $this->settings->has('company_address') ? Translator::translate_meta('inspire_invoices_company_address', '') : '';
         $nip = $this->settings->has('company_nip') ? $this->settings->get('company_nip') : '';
-        $bank_name = $this->settings->has('bank_name') ? $this->settings->get('bank_name') : '';
-        $bank_account = $this->settings->has('account_number') ? $this->settings->get('account_number') : '';
+        $bank_name = $this->settings->has('bank_name') ? Translator::translate_meta('inspire_invoices_bank_name', '') : '';
+        $bank_account = $this->settings->has('account_number') ? Translator::translate_meta('inspire_invoices_account_number', '') : '';
         $logo = $this->settings->has('company_logo') ? $this->settings->get('company_logo') : '';
         $signature_user = $this->settings->has('signature_user') ? $this->settings->get('signature_user') : '';
         return new DocumentSeller(0, $logo, $name, $address, $nip, $bank_name, $bank_account, $signature_user);

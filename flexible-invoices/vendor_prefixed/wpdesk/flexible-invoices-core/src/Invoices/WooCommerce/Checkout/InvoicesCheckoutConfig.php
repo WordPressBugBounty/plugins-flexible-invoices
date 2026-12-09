@@ -9,6 +9,7 @@ use WPDeskFIVendor\WPDesk\InvoicesCheckout\Validation\Validator\NonEmptyVatNumbe
 use WPDeskFIVendor\WPDesk\InvoicesCheckout\Validation\Validator\ViesValidation;
 use WPDeskFIVendor\WPDesk\Library\FlexibleInvoicesCore\InvoicesIntegration;
 use WPDeskFIVendor\WPDesk\Library\FlexibleInvoicesCore\Settings\Settings;
+use WPDeskFIVendor\WPDesk\Library\FlexibleInvoicesCore\WordPress\Translator;
 /**
  * Maps Flexible Invoices checkout settings onto invoices-checkout.
  */
@@ -262,8 +263,7 @@ class InvoicesCheckoutConfig implements ConfigInterface
         if (!is_string($label) || '' === trim($label)) {
             return __('VAT Number', 'flexible-invoices');
         }
-        return __($label, 'flexible-invoices');
-        //phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
+        return Translator::translate($label, 'flexible-invoices', 'inspire_invoices_woocommerce_nip_label');
     }
     private function get_vat_placeholder(): string
     {
@@ -271,7 +271,6 @@ class InvoicesCheckoutConfig implements ConfigInterface
         if (!is_string($placeholder) || '' === trim($placeholder)) {
             return '';
         }
-        return __($placeholder, 'flexible-invoices');
-        //phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
+        return Translator::translate($placeholder, 'flexible-invoices', 'inspire_invoices_woocommerce_nip_placeholder');
     }
 }

@@ -5,7 +5,7 @@ Tags: ksef, e faktura, faktura ksef, faktura online, faktury
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 7.1.5
+Stable tag: 7.1.6
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -313,6 +313,9 @@ There is still a lot of work ahead :) The Flexible PDF Invoices for WooCommerce 
 67. Invoice number formatting inside the visual editor for the invoice template.
 
 == Changelog ==
+
+= 7.1.6 - 2026-12-09 =
+* WPML can translate invoice settings, seller details, the classic checkout VAT label, and the invoice email subject. An order from the Checkout block keeps the customer's language on the invoice.
 
 = 7.1.5 - 2026-12-08 =
 * Intra-EU VAT exemption uses the buyer's VAT number. When tax is based on the shipping address and the customer ships to a different address, the delivery country still chooses the exemption and the buyer number is checked in the buyer's country. An empty recipient number no longer blocks the exemption. A non-EU billing country does not turn an EU delivery into an export. A filled recipient number is still validated and remains the number stored for the invoice. Delivery in the shop country keeps that country's VAT.

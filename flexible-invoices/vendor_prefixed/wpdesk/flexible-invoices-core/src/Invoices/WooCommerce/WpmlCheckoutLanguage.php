@@ -20,6 +20,7 @@ class WpmlCheckoutLanguage implements Hookable
     {
         add_action('woocommerce_after_order_notes', [$this, 'add_wpml_user_session_lang']);
         add_action('woocommerce_checkout_update_order_meta', [$this, 'save_wpml_user_session_lang']);
+        add_action('woocommerce_store_api_checkout_update_order_meta', [$this, 'save_wpml_user_session_lang']);
     }
     /**
      * Prints the current WPML language into classic checkout.
@@ -45,21 +46,29 @@ class WpmlCheckoutLanguage implements Hookable
     /**
      * Saves the customer language on the order.
      *
-     * @param mixed $order_id Order ID.
+     * Classic checkout passes an order ID. The Checkout block passes the order, and Store API saves it after this hook.
+     *
+     * @param mixed $order Order ID or order.
      *
      * @internal You should not use this directly from another application
      */
-    public function save_wpml_user_session_lang($order_id)
+    public function save_wpml_user_session_lang($order)
     {
-        $wpml_user_lang = trim(sanitize_text_field(wp_unslash(apply_filters('wpml_current_language', 'en'))));
+        $language = apply_filters('wpml_current_language', 'en');
+        $wpml_user_lang = trim(sanitize_text_field(wp_unslash((string) $language)));
         if (!$wpml_user_lang) {
             return;
         }
-        $order = wc_get_order($order_id);
-        if (!$order) {
+        $passed_order = $order instanceof \WC_Order;
+        if (!$passed_order) {
+            $order = wc_get_order($order);
+        }
+        if (!$order instanceof \WC_Order) {
             return;
         }
         $order->update_meta_data('wpml_user_lang', $wpml_user_lang);
-        $order->save();
+        if (!$passed_order) {
+            $order->save();
+        }
     }
 }

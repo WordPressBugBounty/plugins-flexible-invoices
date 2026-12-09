@@ -297,17 +297,20 @@ class GeneratePDF implements PdfPrinter, Hookable
      */
     private function get_document_template(Document $document): string
     {
-        $corrected_id = $document->get_corrected_id();
-        $corrected_invoice = $this->document_factory->get_document_creator($corrected_id)->get_document();
-        $corrected_invoice_pdf = new TemplateDocumentDecorator($corrected_invoice, $this->strategy);
-        $document_name = $this->get_template_name($document->get_type());
-        do_action('fi/core/pdf/generate/before', $document, $this->settings, $document_name);
+        $remembered_language = Translator::remember_current_language_and_switch_to($document->get_user_lang());
         try {
+            $corrected_id = $document->get_corrected_id();
+            $corrected_invoice = $this->document_factory->get_document_creator($corrected_id)->get_document();
+            $corrected_invoice_pdf = new TemplateDocumentDecorator($corrected_invoice, $this->strategy);
+            $document_name = $this->get_template_name($document->get_type());
+            do_action('fi/core/pdf/generate/before', $document, $this->settings, $document_name);
             $invoice_atts = ['invoice' => $document, 'currency_helper' => new Helpers\Currency($document->get_currency()), 'meta' => new MetaPostContainer($document->get_id()), 'translator' => new Translator(), 'library_info' => $this->library_info, 'settings' => $this->strategy->get_settings(), 'corrected_invoice' => $corrected_invoice_pdf, 'layout_name' => $this->get_layout_name(), 'order' => $document->get_order_id()];
             $template_renderer = $this->get_template_renderer($document);
             return $template_renderer->render(['document_name' => $document_name, 'invoice_atts' => $invoice_atts]);
         } catch (Exception $e) {
             return $e->getMessage();
+        } finally {
+            Translator::restore_remembered_language($remembered_language);
         }
     }
     protected function get_template_renderer(Document $document): TemplateRendererInterface
