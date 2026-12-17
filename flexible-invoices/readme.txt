@@ -5,7 +5,7 @@ Tags: ksef, e faktura, faktura ksef, faktura online, faktury
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 7.1.6
+Stable tag: 7.1.7
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -313,6 +313,10 @@ There is still a lot of work ahead :) The Flexible PDF Invoices for WooCommerce 
 67. Invoice number formatting inside the visual editor for the invoice template.
 
 == Changelog ==
+
+= 7.1.7 - 2026-12-17 =
+* A custom invoice email subject is read again after WPML switches to the customer language. WooCommerce had kept the subject from the earlier read in the site language.
+* A shipping line created from a WooCommerce order stores `wc_order_item_id` and `wc_item_type` `shipping`. Renaming the shipping method keeps that same order item id.
 
 = 7.1.6 - 2026-12-09 =
 * WPML can translate invoice settings, seller details, the classic checkout VAT label, and the invoice email subject. An order from the Checkout block keeps the customer's language on the invoice.

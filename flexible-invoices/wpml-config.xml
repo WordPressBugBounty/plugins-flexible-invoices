@@ -1,0 +1,12 @@
+<wpml-config>
+	<admin-texts>
+		<key name="woocommerce_fi_invoice_settings">
+			<key name="subject" />
+			<key name="heading" />
+		</key>
+		<key name="woocommerce_fi_invoice_manual_settings">
+			<key name="subject" />
+			<key name="heading" />
+		</key>
+	</admin-texts>
+</wpml-config>

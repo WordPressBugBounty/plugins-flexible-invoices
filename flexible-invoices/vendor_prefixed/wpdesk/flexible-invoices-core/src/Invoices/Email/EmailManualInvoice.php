@@ -82,6 +82,8 @@ class EmailManualInvoice extends \WC_Email
         if (!$this->get_recipient()) {
             return;
         }
+        // The subject was read while the site language was active. Read it again for the customer language.
+        $this->init_settings();
         $this->send($this->get_recipient(), $this->get_subject(), $this->get_content(), $this->get_headers(), []);
         EmailStatus::save($document, \true);
         /**
